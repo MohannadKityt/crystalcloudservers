@@ -1,0 +1,120 @@
+:root{
+  --accent:rgb(42, 44, 172);
+  --bg-a:#2a55b3;
+  --bg-b:#4bc7b6;
+  --muted:#566074;
+}
+*{box-sizing:border-box}
+body {
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  background: linear-gradient(90deg,var(--bg-a),var(--bg-b));
+  margin: 0;
+  padding: 40px;
+  color: #0f172a;
+}
+.centered { display:flex; height:100vh; align-items:center; justify-content:center; }
+.login-card {
+  background:white; padding:36px; border-radius:14px; width:360px;
+  box-shadow: 0 10px 30px rgba(2,6,23,0.08); text-align:center;
+}
+.logo { 
+  max-height:90px; margin-bottom:10px; 
+}
+.card { 
+  max-width:980px; margin:auto; background:white; border-radius:14px; padding:28px; box-shadow:0 10px 30px rgba(2,6,23,0.06);
+}
+h1{
+  margin:0 0 8px 0; color:var(--accent); font-size:26px
+}
+.row{
+  display:flex; gap:12px; align-items:center; margin-bottom:18px; flex-wrap:wrap;
+}
+/*Added input[type="text"] to existing input styles */
+input[type="file"],
+  input[type="email"],
+    input[type="password"],
+      input[type="text"]
+        {flex:1;padding:10px;border-radius:10px;border:1px solid #e6eef6;background:#fbfdff;}
+input::placeholder{
+  color:#9aa6b2
+}
+.btn{
+  padding:10px 14px;border-radius:10px;border:1px solid #e2e8f0;background:white;cursor:pointer;font-weight:600; white-space:nowrap;}
+.btn:hover{
+  transform:translateY(-1px);box-shadow:0 6px 18px rgba(2,6,23,0.04)
+}
+.btn-primary{
+  background:var(--accent);color:white;border-color:var(--accent)
+}
+.btn-danger{
+  background:#fff7f7;color:#b91c1c;border-color:#fca5a5
+}
+table{
+  width:100%;border-collapse:collapse;margin-top:6px
+}
+th,td{
+  padding:10px;text-align:left;border-bottom:1px solid #eef2f7;font-size:14px
+}
+th{
+  background:#fbfdff;color:#133044
+}
+.muted{
+  color:var(--muted);font-size:13px
+}
+#filesTableBody td:last-child{
+  width:360px;text-align:right
+} /* Increased width for new button */
+small.note{
+  color:var(--muted);display:block;margin-top:8px
+}
+
+/*Modal styles for file demo (add this section) */
+.modal {
+  display: none; /* Hidden by default */
+  position: fixed; /* Stay in place */
+  z-index: 100; /* Sit on top */
+  left: 0;
+  top: 0;
+  width: 100%; /* Full width */
+  height: 100%; /* Full height */
+  overflow: auto; /* Enable scroll if needed */
+  background-color: rgba(0,0,0,0.6); /* Black w/ opacity */
+  backdrop-filter: blur(2px);
+}
+.modal-content {
+  background-color: #fefefe;
+  margin: 10% auto; /* 10% from the top and centered */
+  padding: 20px;
+  border: 1px solid #888;
+  width: 80%; /* Could be more or less, depending on screen size */
+  max-width: 800px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  position: relative;
+}
+.close-btn {
+  color: #aaa;
+  float: right;
+  font-size: 28px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.close-btn:hover,
+.close-btn:focus {
+  color: #000;
+  text-decoration: none;
+}
+#demoContent {
+  margin-top: 15px;
+  text-align: center; /* Center media elements */
+}
+#demoContent pre {
+  text-align: left;
+  background: #f7f9fc;
+  border: 1px solid #e9ecef;
+  padding: 10px;
+  border-radius: 8px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}

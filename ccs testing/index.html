@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Crystal Cloud — Login / Signup</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+</head>
+<body class="centered">
+  <div class="login-card">
+    <img src="logo.png" alt="Crystal Cloud Logo" class="logo">
+    <h1>Crystal Cloud</h1>
+    <p class="muted">Sign in or create an account. Passwords are sent over HTTPS and stored hashed on the server.</p>
+
+    <input id="emailInput" type="email" placeholder="Email" required autocomplete="username" />
+    <input id="passwordInput" type="password" placeholder="Password" required autocomplete="current-password" />
+    <div style="display:flex; gap:8px; margin-top:8px;">
+      <button id="loginBtn" class="btn btn-primary" style="flex:1">Log in</button>
+      <button id="signupBtn" class="btn" style="flex:1">Sign up</button>
+    </div>
+    <p class="muted" style="margin-top:12px; font-size:13px">This demo stores files on the server. For local testing run the backend (see README).</p>
+  </div>
+
+<script>
+// filepath: d:\downloads\ccs testing\index.html
+// Robust API base: use location.origin when available, otherwise fallback to localhost backend.
+const API_BASE = (location.origin && location.origin !== 'null') ? location.origin : 'http://localhost:3000';
+
+async function apiPost(path, body) {
+  try {
+    const res = await fetch(API_BASE + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    return res;
+  } catch (err) {
+    console.error('Network error:', err);
+    // rethrow so callers can handle fallback
+    throw err;
+  }
+}
+
+// helper: SHA-256 hash, returns hex string (used for offline fallback)
+async function hashPassword(password) {
+  const enc = new TextEncoder();
+  const data = enc.encode(password);
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2,'0')).join('');
+}
+
+function getUsers() {
+  try { return JSON.parse(localStorage.getItem('crystalCloudUsers') || '{}'); }
+  catch(e){ return {}; }
+}
+function saveUsers(obj) { localStorage.setItem('crystalCloudUsers', JSON.stringify(obj)); }
+
+async function offlineSignup(email, pwd) {
+  const hash = await hashPassword(pwd);
+  const users = getUsers();
+  users[email] = { hash, createdAt: new Date().toISOString() };
+  saveUsers(users);
+  // set a local token prefix so the app knows this is offline
+  localStorage.setItem('crystalCloudToken', 'local:' + email);
+  localStorage.setItem('crystalCloudOffline', '1');
+  alert('Account created locally (offline). You are now logged in.');
+  window.location.href = 'cloud.html';
+}
+
+async function offlineLogin(email, pwd) {
+  const users = getUsers();
+  if (!users[email]) { if (confirm('No local account found. Create local account?')) { await offlineSignup(email, pwd); } return; }
+  const hash = await hashPassword(pwd);
+  if (hash === users[email].hash) {
+    localStorage.setItem('crystalCloudToken', 'local:' + email);
+    localStorage.setItem('crystalCloudOffline', '1');
+    window.location.href = 'cloud.html';
+  } else {
+    alert('Incorrect password (local)');
+  }
+}
+
+document.getElementById('signupBtn').addEventListener('click', async () => {
+  const signupBtn = document.getElementById('signupBtn');
+  signupBtn.disabled = true;
+  try {
+    const email = document.getElementById('emailInput').value.trim().toLowerCase();
+    const pwd = document.getElementById('passwordInput').value;
+    if (!email || !pwd) { alert('Enter email and password'); return; }
+    if (pwd.length < 6) { alert('Password must be at least 6 characters'); return; }
+    try {
+      const res = await apiPost('/api/signup', { email, password: pwd });
+      if (res.ok) {
+        const data = await res.json();
+        localStorage.setItem('crystalCloudToken', data.token);
+        localStorage.removeItem('crystalCloudOffline');
+        window.location.href = 'cloud.html';
+      } else {
+        const txt = await res.text();
+        alert('Signup error: ' + txt);
+      }
+    } catch (networkErr) {
+      // network error -> fallback to local signup
+      await offlineSignup(email, pwd);
+    }
+  } catch (e) {
+    console.error(e);
+  } finally {
+    signupBtn.disabled = false;
+  }
+});
+
+document.getElementById('loginBtn').addEventListener('click', async () => {
+  const loginBtn = document.getElementById('loginBtn');
+  loginBtn.disabled = true;
+  try {
+    const email = document.getElementById('emailInput').value.trim().toLowerCase();
+    const pwd = document.getElementById('passwordInput').value;
+    if (!email || !pwd) { alert('Enter email and password'); return; }
+    try {
+      const res = await apiPost('/api/login', { email, password: pwd });
+      if (res.ok) {
+        const data = await res.json();
+        localStorage.setItem('crystalCloudToken', data.token);
+        localStorage.removeItem('crystalCloudOffline');
+        window.location.href = 'cloud.html';
+      } else {
+        const txt = await res.text();
+        alert('Login error: ' + txt);
+      }
+    } catch (networkErr) {
+      // network error -> fallback to local login
+      await offlineLogin(email, pwd);
+    }
+  } catch (e) {
+    console.error(e);
+  } finally {
+    loginBtn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Subscription Success — Crystal Cloud</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="centered">
+  <div class="login-card">
+    <img src="logo.png" alt="Crystal Cloud Logo" class="logo">
+    <h1>Payment Complete</h1>
+    <p id="msg" class="muted">Verifying payment...</p>
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <button id="backBtn" class="btn" style="flex:1">Back to Cloud</button>
+    </div>
+    <small class="note">If verification fails, your payment will still be processed by Stripe; check your account or contact support.</small>
+  </div>
+
+<script>
+const API_BASE = location.origin;
+const token = localStorage.getItem('crystalCloudToken');
+if (!token) { document.getElementById('msg').textContent = 'Not logged in. Please log in and revisit the subscription page.'; }
+
+async function api(path, opts={}) {
+  opts.headers = opts.headers || {};
+  opts.headers['Authorization'] = 'Bearer ' + token;
+  if (opts.body && !(opts.body instanceof FormData)) opts.headers['Content-Type'] = 'application/json';
+  const res = await fetch(API_BASE + path, opts);
+  return res;
+}
+
+async function finalize(sessionId) {
+  try {
+    const res = await api('/api/stripe/checkout-complete?session_id=' + encodeURIComponent(sessionId));
+    if (res.ok) {
+      const data = await res.json();
+      document.getElementById('msg').textContent = `Payment recorded: $${data.amount.toFixed(2)}. Thank you!`;
+    } else {
+      const txt = await res.text();
+      document.getElementById('msg').textContent = 'Verification failed: ' + txt;
+    }
+  } catch (err) {
+    document.getElementById('msg').textContent = 'Error verifying payment.';
+    console.error(err);
+  }
+}
+
+document.getElementById('backBtn').addEventListener('click', () => { location.href = 'cloud.html'; });
+
+window.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(location.search);
+  const sessionId = params.get('session_id');
+  if (sessionId && token) finalize(sessionId);
+  else if (!sessionId) document.getElementById('msg').textContent = 'No session information found.';
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: crystal-cloud
+    env: node
+    buildCommand: cd backend && npm ci
+    startCommand: cd backend && npm start
+    envVars:
+      - key: JWT_SECRET
+        sync: false
+      - key: PRICE_PER_GB
+        value: "0.25"
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: SUCCESS_URL
+        sync: false
+      - key: CANCEL_URL
+        sync: false

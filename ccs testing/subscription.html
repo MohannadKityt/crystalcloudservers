@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Subscription — Crystal Cloud</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="centered">
+  <div class="login-card">
+    <img src="logo.png" alt="Crystal Cloud Logo" class="logo">
+    <h1>Pay-as-you-use Subscription</h1>
+    <p class="muted">You pay based on how much storage you use. Price shown below.</p>
+
+    <div id="usageBlock" class="muted" style="margin-bottom:12px"></div>
+
+    <div style="display:flex; gap:8px;">
+      <button id="payNowBtn" class="btn btn-primary" style="flex:1">Pay Now (Stripe Checkout)</button>
+      <button id="backBtn" class="btn" style="flex:1">Back</button>
+    </div>
+    <small class="note">This will redirect to Stripe's hosted Checkout page.</small>
+  </div>
+
+<script>
+const API_BASE = location.origin;
+const token = localStorage.getItem('crystalCloudToken');
+if (!token) { location.href='index.html'; }
+
+async function api(path, opts={}) {
+  opts.headers = opts.headers || {};
+  opts.headers['Authorization'] = 'Bearer ' + token;
+  if (opts.body && !(opts.body instanceof FormData)) opts.headers['Content-Type'] = 'application/json';
+  const res = await fetch(API_BASE + path, opts);
+  return res;
+}
+
+async function init() {
+  const res = await api('/api/usage');
+  if (!res.ok) { document.getElementById('usageBlock').textContent = 'Error fetching usage'; return; }
+  const data = await res.json();
+  document.getElementById('usageBlock').textContent = `Storage: ${(data.bytes/1024/1024).toFixed(2)} MB — Price per GB: $${data.pricePerGB.toFixed(2)} — Estimated due: $${((data.bytes/1024/1024/1024)*data.pricePerGB).toFixed(2)}`;
+  // if Stripe redirected back with session_id, finalize
+  const params = new URLSearchParams(location.search);
+  const sessionId = params.get('session_id');
+  if (sessionId) {
+    const r = await api('/api/stripe/checkout-complete?session_id=' + encodeURIComponent(sessionId));
+    if (r.ok) { alert('Payment recorded. Thank you.'); location.href='cloud.html'; } else { alert('Payment verification failed'); }
+  }
+}
+
+document.getElementById('payNowBtn').addEventListener('click', async () => {
+  const res = await api('/api/stripe/create-checkout-session', { method: 'POST' });
+  if (!res.ok) {
+    const txt = await res.text();
+    alert('Error creating checkout session: ' + txt); return;
+  }
+  const data = await res.json();
+  if (data.url) window.location.href = data.url;
+});
+
+document.getElementById('backBtn').addEventListener('click', () => location.href='cloud.html');
+
+init();
+</script>
+</body>
+</html>

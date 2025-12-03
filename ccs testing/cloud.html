@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <title>Crystal Cloud</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="icon" href="favicon.ico" type="image/x-icon">
+</head>
+<body>
+  <div class="card">
+    <img src="logo.png" alt="Crystal Cloud Logo" class="logo">
+    <h1 style="text-align:center">Crystal Cloud</h1>
+    <p class="muted" style="text-align:center">Upload, store, and download files — personalized per account</p>
+
+    <div class="row">
+      <input id="searchInput" type="text" placeholder="Search files by name..."/>
+    </div>
+
+    <div class="row">
+      <input id="fileInput" type="file" multiple />
+      <button id="uploadBtn" class="btn btn-primary">Upload</button>
+      <span id="status" class="muted"></span>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Size</th>
+          <th>Type</th>
+          <th>Uploaded</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="filesTableBody"></tbody>
+    </table>
+
+    <div class="row" style="margin-top:20px; justify-content:space-between;">
+      <div>
+        <div id="userEmail" class="muted"></div>
+        <div id="userSince" class="muted" style="font-size:12px"></div>
+        <div id="usageInfo" class="muted" style="font-size:13px; margin-top:6px"></div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button id="subscriptionBtn" class="btn">Subscription</button>
+        <button id="exportBtn" class="btn">Export account (.zip)</button>
+        <button id="logoutBtn" class="btn btn-danger">Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="demoModal" class="modal">
+    <div class="modal-content">
+      <span class="close-btn" onclick="closeDemoModal()">&times;</span>
+      <h3>File Demo: <span id="demoFileName"></span></h3>
+      <div id="demoContent"></div>
+    </div>
+  </div>
+
+<script src="app.js"></script>
+</body>
+</html>
